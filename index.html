@@ -109,8 +109,12 @@ button { cursor: pointer; }
 .stepper input { width: 96px; text-align: center; font-family: var(--mono); font-size: 20px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
 .quick { display: flex; gap: 6px; flex-wrap: wrap; }
 .stepper .quick { align-items: center; }
+.quick button[aria-pressed="true"] { border-style: solid; border-color: var(--accent); color: var(--fg); }
 .quick button, .stepper .quick button { width: auto; min-width: 56px; white-space: nowrap; font-size: 13px; border: 1px dashed var(--line); background: none; border-radius: 8px; padding: 4px 9px; font-size: 13px; color: var(--muted); font-family: var(--mono); }
 .hint { font-size: 12px; color: var(--muted); }
+.times { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.times label { font-size: 14px; color: var(--muted); }
+.times input { width: 100%; max-width: 160px; font-family: var(--mono); font-size: 20px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--fg); }
 .toggles { display: flex; flex-direction: column; gap: 8px; }
 .tog { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .tog input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
@@ -203,7 +207,7 @@ details.panel[open] > summary::after { content: "−"; }
   <section>
     <h2>Log your shifts</h2>
     <div class="days" id="days"></div>
-    <button class="resetbtn" id="fillWeek">Fill Mon–Fri with standard 8.5h nights</button>
+    <button class="resetbtn" id="fillWeek">Fill Mon–Fri with standard 8.5h shifts</button>
     <p class="hint">Log a night shift on the day it starts. Tap a day to change it. Changes save automatically.</p>
   </section>
 
@@ -246,10 +250,10 @@ details.panel[open] > summary::after { content: "−"; }
   <details class="panel">
     <summary>How the maths works</summary>
     <ul class="assume" style="padding-top:14px">
-      <li><b>Hours you enter are on-site hours,</b> including your unpaid break. The app takes the break off before working out your pay.</li>
-      <li><b>Weeknight:</b> paid hours up to the first overtime point are paid at base + night loading. Overtime gets no night loading: hours between the first and second points are paid at the first multiplier × base, and hours after the second point at the second multiplier × base.</li>
+      <li><b>Night, day and union shifts are logged with start and finish times.</b> Dayshift on Nights is logged the same way. Weekend and public holiday shifts use hours on site. Union shifts are paid on the hours between your start and finish, with no shift window. Both include your unpaid break, which the app takes off before working out your pay.</li>
+      <li><b>Your shift window:</b> set your contracted shift in settings. Night shift workers' window is 4pm–6am and day shift workers' is 4am–6pm. Time inside your window is ordinary time, up to the first overtime point (8.5 hours on site, so 8 paid hours after the break). Ordinary night shift hours are paid at base + night loading, and ordinary day shift hours at base. Time outside your window, and time past those 8.5 hours, is overtime with no loading: the first 2 hours at the first multiplier × base, then the second multiplier × base. For example, on nights a 3pm start and 1:30am finish is 1 hour before the window, 8.5 hours in it (8 paid) and 1 hour past it, so 8 ordinary hours and 2 hours at 1.5x.</li>
       <li><b>Weekend:</b> any shift that starts on a Saturday or Sunday is paid at the weekend multiplier × base for every paid hour, however long the shift is. Union shifts on a weekend are paid at the union rate × the union night multiplier.</li>
-      <li><b>Day shift:</b> paid at the base rate with no night loading, using the same overtime points and multipliers as nights.</li>
+      <li><b>Day shift:</b> paid at the base rate with no night loading, using the same window and overtime rules. If you're contracted to nights, a day shift outside your window is all overtime.</li>
       <li><b>Dayshift on Nights:</b> the first set number of hours are paid at the first multiplier × base, and the rest at the second multiplier × base. There is no night loading and there are no overtime tiers.</li>
       <li><b>Union day:</b> paid at the union rate up to the union day overtime point, then at the union day multiplier. <b>Union night</b> is always paid at the union night multiplier.</li>
       <li><b>Inclement weather</b> (union shifts only): tick it and enter the paid hours worked from when it started raining. On a union night (or any union weekend shift) those hours go from the union night multiplier to the union night inclement weather multiplier. On a union day they go from the normal union rate to the union day inclement weather multiplier, and any of them already in overtime stay at the overtime rate. The site allowance still applies to every hour.</li>
@@ -258,8 +262,9 @@ details.panel[open] > summary::after { content: "−"; }
       <li><b>Public holiday:</b> the public holiday multiplier × base for every paid hour, with no night loading.</li>
       <li><b>Public holiday off:</b> a public holiday you don't work is paid at base + night loading for the paid hours.</li>
       <li><b>Union public holiday:</b> the union rate × the union public holiday multiplier, plus the site allowance, for every paid hour. On a public holiday, the choices are Off, Public holiday off, Public holiday and Union public holiday.</li>
+      <li><b>Pre-start and pack-up</b> (extras): enter your job's start and finish, then tick these for the 15 minutes before and 30 minutes after. On normal shifts they're extra time under the usual rules: they count towards the 8.5 hours, and time outside your window or past 8.5 hours is overtime. On union shifts the pre-start is paid at base, and the pack-up is added to the union hours at the union rate. The day card shows how much they add.</li>
       <li><b>Hyrail</b> is paid for each paid hour, <b>on-call</b> is paid per day, and <b>living away from home</b> is paid per night. Set any of these to 0 if you don't get them.</li>
-      <li><b>Annual leave and RDOs:</b> every weekday shift you work has some hours taken out of your pay and banked as leave. Annual leave comes out at the base rate. Annual leave is the weekly hours split over 5 shifts (2 hours a week is 0.4 hours a shift). RDO time is only taken from union shifts (8 hours per 10 union shifts is 0.8 hours a shift), at the union night rate on union nights and the ordinary union rate on union days. Nothing is banked on weekends. Your hours worked don't change, only the pay. Set these to 0 if you don't bank leave this way.</li>
+      <li><b>Annual leave and RDOs:</b> every weekday shift you work has some hours taken out of your pay and banked as leave. Annual leave comes out at the base rate. Annual leave is the weekly hours split over 5 shifts (2 hours a week is 0.4 hours a shift). RDO time is only taken from union shifts (8 hours per 10 union shifts is 0.8 hours a shift), at the union night rate on union nights and the ordinary union rate on union days. Nothing is banked on weekends. Your hours worked don't change, only the pay. From 11 January 2027 (the new contract: 38 paid hours a week, 7.6 hours a day) the weekly bank is RDO time instead of annual leave: 24 minutes a shift, which adds up to 1 RDO every 19 days worked. Union shifts from that date bank only the union RDO time. Set these to 0 if you don't bank leave this way.</li>
       <li><b>Minimum hours:</b> if you set guaranteed weekly hours and turn on the top-up, any shortfall in a week is topped up at base + loading.</li>
       <li><b>Tax</b> is an estimate of PAYG withholding at 2026–27 Australian resident rates, plus the 2% Medicare levy, treating each week as 1/52 of a year. Your payslip may differ slightly.</li>
       <li><b>Victorian public holidays</b> for 2026 and 2027 are marked. Melbourne Cup Day applies to metro Melbourne only.</li>
@@ -281,8 +286,9 @@ details.panel[open] > summary::after { content: "−"; }
     unionRate: 56.58, unionRate2027: 59.41, hiRailRate: 58.93, hiRailRate2027: 61.88, unionShutMult: 3, mealAllow: 33.8, unionMult: 2, siteDefault: 7.5,
     unionDayOtStart: 8.5, unionDayOtMult: 2,
     dnFirstHrs: 2, dnMult1: 1.5, dnMult2: 2,
-    hyrail: 5, oncall: 100, lafh: 150,
+    hyrail: 5, oncall: 100, lafh: 150, preMins: 15, packMins: 30,
     minHours: 40, topUp: false,
+    contract: "night", winNightStart: 16, winNightEnd: 6, winDayStart: 4, winDayEnd: 18,
     taxOn: true, taxFree: true, medicare: true, extraTax: 0
   };
   const DEFAULT_BUDGET = [
@@ -347,7 +353,7 @@ details.panel[open] > summary::after { content: "−"; }
     "2027-04-25": "Anzac Day", "2027-06-14": "King's Birthday", "2027-11-02": "Melbourne Cup Day",
     "2027-12-25": "Christmas Day", "2027-12-26": "Boxing Day", "2027-12-27": "Christmas Day (additional)", "2027-12-28": "Boxing Day (additional)"
   };
-  function defaultType(dateIso) { const wd = fromIso(dateIso).getDay(); if ((wd === 0 || wd === 6) && !isXmas(dateIso)) return "weekend"; return VIC_PH[dateIso] ? "ph" : "night"; }
+  function defaultType(dateIso) { const wd = fromIso(dateIso).getDay(); if ((wd === 0 || wd === 6) && !isXmas(dateIso)) return "weekend"; return VIC_PH[dateIso] ? "ph" : settings.contract === "day" ? "day" : "night"; }
   function blankEntry(dateIso) { return { type: "off", hours: 0, site: settings.siteDefault, hyrail: false, oncall: false, lafh: false }; }
 
   // Christmas Day keeps the public holiday rate even on a weekend.
@@ -363,6 +369,7 @@ details.panel[open] > summary::after { content: "−"; }
   // Christmas Day to New Year's Day, and Good Friday to Easter Monday (EBA shutdown periods).
   const SHUTDOWN = new Set();
   for (const [d, n] of Object.entries(VIC_PH)) if (n === "Good Friday") for (let i = 0; i < 4; i++) SHUTDOWN.add(iso(addDays(fromIso(d), i)));
+  const NEW_CONTRACT = "2027-01-11";
   function isShutdown(dateIso) {
     if (!dateIso) return false;
     const md = dateIso.slice(5);
@@ -371,6 +378,30 @@ details.panel[open] > summary::after { content: "−"; }
   function mealDue(e, s, dateIso, type, paid) {
     const ot = paid - Math.max(0, s.unionDayOtStart - s.breakHrs);
     return s.mealAllow > 0 && !isWeekendDate(dateIso) && ot >= 1.5 && (type === "union" || type === "uniond" || type === "unionph");
+  }
+  // ---------- start and finish times (normal night and day shifts) ----------
+  function toMin(t) { return typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) : null; }
+  function fromMin(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  function spanHrs(start, finish) { const a = toMin(start), b = toMin(finish); return a == null || b == null ? 0 : ((b - a + 1440) % 1440) / 60; }
+  function clock(t) { const m = toMin(t); if (m == null) return ""; const h24 = Math.floor(m / 60), mm = m % 60; return ((h24 + 11) % 12 + 1) + (mm ? ":" + pad(mm) : "") + (h24 < 12 ? "am" : "pm"); }
+  function windowOf(s) {
+    const day = s.contract === "day", lim = v => Math.max(0, Math.min(24, Number(v) || 0));
+    return day ? [lim(s.winDayStart), lim(s.winDayEnd)] : [lim(s.winNightStart), lim(s.winNightEnd)];
+  }
+  function windowLabel(s) { const [a, b] = windowOf(s); return clock(fromMin(a * 60)) + "–" + clock(fromMin(b * 60)); }
+  const timed = e => toMin(e.start) != null && toMin(e.finish) != null;
+  // Splits a normal shift into on-site time that is ordinary (inside the contracted window, up to the
+  // first overtime point) and on-site time that is overtime (outside the window, or past that point).
+  function splitShift(e, s, onsite, preMin) {
+    const [ws, we0] = windowOf(s), Ws = ws * 60, We = we0 * 60 <= Ws ? we0 * 60 + 1440 : we0 * 60;
+    const S = (timed(e) ? toMin(e.start) : Ws) - (preMin || 0); // older entries with only hours start at the window start
+    const cap = Math.max(0, s.t1Start) * 60, mins = Math.round(onsite * 60);
+    let ord = 0, ot = 0;
+    for (let m = S; m < S + mins; m++) {
+      const inside = [-1440, 0, 1440, 2880].some(k => m >= Ws + k && m < We + k);
+      if (inside && ord < cap) ord++; else ot++;
+    }
+    return { ord: ord / 60, ot: ot / 60 };
   }
   function mondayIso(dateIso) { return iso(mondayOf(fromIso(dateIso))); }
   function calcDay(e, s, dateIso) {
@@ -386,18 +417,27 @@ details.panel[open] > summary::after { content: "−"; }
       if (type === "union" || type === "uniond") type = "unionph";
     }
     const B = s.base, L = B * s.loadingPct / 100;
-    const onsite = Math.max(0, Number(e.hours) || 0);
-    const working = e.type !== "off" && onsite > 0;
+    // Timed night and day shifts always take their length from the start and finish times.
+    const jobHrs = showTimes(e, dateIso) && timed(e) ? spanHrs(e.start, e.finish) : Math.max(0, Number(e.hours) || 0);
+    const working = e.type !== "off" && jobHrs > 0;
+    // Pre-start (before the job) and pack-up (after it). On union shifts pre-start is paid separately at base,
+    // and pack-up is added to the union hours. On every other shift both are just extra time under the usual rules.
+    const isU = type === "union" || type === "uniond" || type === "unionph";
+    const extrasOk = working && type !== "phoff";
+    const preMin = extrasOk && e.pre ? Math.max(0, Number(s.preMins) || 0) : 0, packMin = extrasOk && e.pack ? Math.max(0, Number(s.packMins) || 0) : 0;
+    const onsite = jobHrs + (isU ? packMin : preMin + packMin) / 60;
     const paid = working ? Math.max(0, onsite - s.breakHrs) : 0;
     if ((type === "night" || type === "day") && paid > 0) {
-      // Night loading applies to ordinary hours only, never to overtime.
+      // Time inside the contracted window is ordinary, up to the first overtime point (8.5h on site).
+      // Time outside the window, or past that point, is overtime. Night loading is on ordinary hours only.
       const LL = type === "night" ? L : 0;
-      const p1 = Math.max(0, s.t1Start - s.breakHrs), p2 = Math.max(p1, s.t2Start - s.breakHrs);
-      const ord = Math.min(paid, p1), ot1 = Math.max(0, Math.min(paid, p2) - p1), ot2 = Math.max(0, paid - p2);
+      const sp = splitShift(e, s, onsite, preMin);
+      const ord = Math.max(0, sp.ord - s.breakHrs), ot = Math.max(0, sp.ot - Math.max(0, s.breakHrs - sp.ord));
+      const tier = Math.max(0, s.t2Start - s.t1Start), ot1 = Math.min(ot, tier), ot2 = ot - ot1;
       const r0 = B + LL, r1 = B * s.t1Mult, r2 = B * s.t2Mult;
-      if (ord) lines.push({ k: (type === "night" ? "Ordinary night" : "Ordinary day") + " (up to " + s.t1Start + "h on site)", h: ord, r: r0, v: ord * r0 });
-      if (ot1) lines.push({ k: s.t1Mult + "x (" + s.t1Start + "–" + s.t2Start + "h on site)", h: ot1, r: r1, v: ot1 * r1 });
-      if (ot2) lines.push({ k: s.t2Mult + "x (after " + s.t2Start + "h on site)", h: ot2, r: r2, v: ot2 * r2 });
+      if (ord) lines.push({ k: (type === "night" ? "Ordinary night" : "Ordinary day") + " (in your " + windowLabel(s) + " window, up to " + s.t1Start + "h)", h: ord, r: r0, v: ord * r0 });
+      if (ot1) lines.push({ k: "Overtime " + s.t1Mult + "x (first " + hrs(tier) + "h)", h: ot1, r: r1, v: ot1 * r1 });
+      if (ot2) lines.push({ k: "Overtime " + s.t2Mult + "x", h: ot2, r: r2, v: ot2 * r2 });
     } else if (type === "daynight" && paid > 0) {
       const first = Math.min(paid, s.dnFirstHrs), rest = Math.max(0, paid - s.dnFirstHrs);
       const r1 = B * s.dnMult1, r2 = B * s.dnMult2;
@@ -451,6 +491,7 @@ details.panel[open] > summary::after { content: "−"; }
       if (!wkd && type !== "unionph" && !isShutdown(dateIso) && otHrs > 2) lines.push({ k: "Paid 20 min break before overtime", h: 1 / 3, r: U, v: U / 3 });
       const sh = isShutdown(dateIso) || type === "unionph" || wkd ? minPaid : paid;
       if (site) lines.push({ k: "Site allowance", h: sh, r: site, v: sh * site });
+      if (preMin) lines.push({ k: "Pre-start (base rate)", h: preMin / 60, r: B, v: preMin / 60 * B });
       // Overtime meal allowance: paid automatically once a weekday union shift has 1.5h or more of overtime.
       if (mealDue(e, s, dateIso, type, paid) && e.meal !== false) lines.push({ k: "Overtime meal allowance (tax-free)", v: s.mealAllow, flat: true, notax: true });
     }
@@ -460,10 +501,12 @@ details.panel[open] > summary::after { content: "−"; }
     if (e.lafh) lines.push({ k: "Living away from home", v: s.lafh, flat: true });
     // Leave banking: each weekday shift worked has some hours taken out at the base rate and banked.
     // Annual leave is spread over a 5-shift week; RDO time comes off union shifts only. Weekends never bank.
+    // From 11 Jan 2027 (new contract) the weekly bank is RDO time (24 min a shift). Union shifts then bank only the EBA RDO.
     if (paid > 0 && !wkd && type !== "phoff") {
-      const al = (Number(s.alWeekHrs) || 0) / 5;
-      if (al > 0) lines.push({ k: "Annual leave banked (taken from base)", h: al, r: B, v: -al * B });
-      if ((type === "union" || type === "uniond" || type === "unionph") && s.rdoShifts > 0) {
+      const newDeal = !!dateIso && dateIso >= NEW_CONTRACT, isUnion = type === "union" || type === "uniond" || type === "unionph";
+      const al = newDeal && isUnion ? 0 : (Number(s.alWeekHrs) || 0) / 5;
+      if (al > 0) lines.push({ k: newDeal ? "RDO banked (taken from base)" : "Annual leave banked (taken from base)", h: al, r: B, v: -al * B });
+      if (isUnion && s.rdoShifts > 0) {
         const rdo = (Number(s.rdoHrs) || 0) / s.rdoShifts;
         // RDO time comes off at the shift's own union rate: union night rate on nights, ordinary union rate on days.
         const UR = unionRateFor(s, dateIso, e.hyrail), rr = type === "uniond" ? UR : UR * s.unionMult;
@@ -472,7 +515,8 @@ details.panel[open] > summary::after { content: "−"; }
     }
     const total = lines.reduce((a, l) => a + l.v, 0);
     const notax = lines.reduce((a, l) => a + (l.notax ? l.v : 0), 0);
-    return { lines, paid, total: round2(total), notax };
+    const extra = preMin || packMin ? round2(total - calcDay({ ...e, pre: false, pack: false }, s, dateIso).total) : 0;
+    return { lines, paid, total: round2(total), notax, extra };
   }
 
   // 2026-27 resident rates (Stage 3 with the 1 July 2026 cut to 15%).
@@ -547,10 +591,10 @@ details.panel[open] > summary::after { content: "−"; }
   function exampleDays() {
     const m = mondayOf(new Date()), d = i => iso(addDays(m, i));
     return {
-      [d(0)]: { type: "night", hours: 10.5, site: 7.5, hyrail: false, oncall: false, lafh: false },
-      [d(1)]: { type: "night", hours: 10.5, site: 7.5, hyrail: true, oncall: false, lafh: false },
-      [d(2)]: { type: "union", hours: 8.5, site: 7.5, hyrail: false, oncall: false, lafh: true },
-      [d(3)]: { type: "union", hours: 8.5, site: 7.5, hyrail: false, oncall: false, lafh: true },
+      [d(0)]: { type: "night", start: "18:00", finish: "02:30", hours: 8.5, site: 7.5, hyrail: false, oncall: false, lafh: false },
+      [d(1)]: { type: "night", start: "18:00", finish: "02:30", hours: 8.5, site: 7.5, hyrail: true, oncall: false, lafh: false },
+      [d(2)]: { type: "union", start: "18:00", finish: "02:30", hours: 8.5, site: 7.5, hyrail: false, oncall: false, lafh: true },
+      [d(3)]: { type: "union", start: "18:00", finish: "02:30", hours: 8.5, site: 7.5, hyrail: false, oncall: false, lafh: true },
       [d(4)]: { type: "off", hours: 0, site: 7.5, hyrail: false, oncall: true, lafh: false }
     };
   }
@@ -639,10 +683,11 @@ details.panel[open] > summary::after { content: "−"; }
         const wkChip = isWeekendDate(id);
         const phChip = isPHDay(id);
         const chipLabel = phChip && ["union", "uniond", "unionph"].includes(e.type) ? "Union public holiday" : phChip && ["night", "day", "daynight", "weekend", "ph"].includes(e.type) ? "Public holiday" : wkChip && e.type === "unionph" ? "Union site" : wkChip && (e.type === "union" || e.type === "uniond") ? "Union site" : wkChip && ["night", "day", "daynight"].concat(isXmas(id) ? [] : ["ph"]).includes(e.type) ? "Weekend" : TYPE_LABEL[e.type];
-        info.append(h("span", { class: "chip t-" + e.type, text: chipLabel + (e.type !== "off" && e.hours ? " · " + hrs(e.hours) + "h" : "") }));
+        info.append(h("span", { class: "chip t-" + e.type, text: chipLabel + (showTimes(e, id) && timed(e) ? " · " + clock(e.start) + "–" + clock(e.finish) : e.type !== "off" && e.hours ? " · " + hrs(e.hours) + "h" : "") }));
         if ((e.type === "union" || e.type === "uniond" || e.type === "unionph") && e.site) info.append(h("span", { class: "chip add", text: "Site $" + Number(e.site).toFixed(2) }));
         if (e.hyrail && r.paid) info.append(h("span", { class: "chip add", text: "Hyrail" }));
         if (e.oncall) info.append(h("span", { class: "chip add", text: "On-call" }));
+        if ((e.pre || e.pack) && r.paid) info.append(h("span", { class: "chip add", text: e.pre && e.pack ? "Pre + pack" : e.pre ? "Pre-start" : "Pack-up" }));
         if (e.lafh) info.append(h("span", { class: "chip add", text: "Away" }));
       }
       const open = openDay === id;
@@ -654,7 +699,7 @@ details.panel[open] > summary::after { content: "−"; }
           h("span", { class: "amt" + (r.total ? "" : " zero"), text: r.total ? money(r.total) : "$0" })
         )
       );
-      if (open) row.append(renderEditor(id, r));
+      if (open) row.append(renderEditor(id, r, wk));
       box.append(row);
     });
   }
@@ -667,7 +712,15 @@ details.panel[open] > summary::after { content: "−"; }
     render();
   }
 
-  function renderEditor(id, r) {
+  // Normal night and day shifts on a weekday that isn't a public holiday are logged with start and finish times.
+  // Union shifts are logged with times on any day (their pay still comes from the hours worked).
+  const UNION_TYPES = ["union", "uniond", "unionph"];
+  function showTimes(e, id) { return UNION_TYPES.includes(e.type) || ((e.type === "night" || e.type === "day" || e.type === "daynight") && !isWeekendDate(id) && !isPHDay(id)); }
+  const DEFAULT_START = { night: "18:00", day: "06:00", daynight: "06:00", union: "18:00", uniond: "06:00", unionph: "18:00" };
+  // Usual start times, as quick buttons. Tapping one sets a standard 8.5h job from that time.
+  const START_PRESETS = { night: ["16:00", "18:00", "19:00"], day: ["04:00", "06:00", "07:00"] };
+  START_PRESETS.union = START_PRESETS.unionph = START_PRESETS.night; START_PRESETS.uniond = START_PRESETS.daynight = START_PRESETS.day;
+  function renderEditor(id, r, wk) {
     const e = days[id] || blankEntry(id);
     const s = settings;
     const wrap = h("div", { class: "editor" });
@@ -686,12 +739,34 @@ details.panel[open] > summary::after { content: "−"; }
       colEl.append(h("button", { "aria-pressed": pressed ? "true" : "false", onclick: () => {
         const patch = { type: t.k };
         if (t.k !== "off" && !(Number(e.hours) > 0)) patch.hours = 8.5;
+        const willTime = showTimes({ type: t.k }, id);
+        if (willTime && timed(e)) patch.hours = spanHrs(e.start, e.finish);
+        else if (willTime) {
+          const len = 8.5; // a new shift is a standard 8.5h job
+          patch.start = DEFAULT_START[t.k]; patch.finish = fromMin(toMin(patch.start) + len * 60); patch.hours = len;
+        }
         update(id, patch);
       }, text: wkDay && t.k === "union" ? "Union site" : t.label }));
     }
     wrap.append(h("div", { class: "field" }, h("span", { class: "flabel", text: "Shift type" + (e.type === "off" && !days[id] ? " (suggested: " + TYPE_LABEL[defaultType(id)] + ")" : "") }), seg));
 
-    if (e.type !== "off") {
+    if (showTimes(e, id)) {
+      const st = timed(e) ? e.start : DEFAULT_START[e.type], fin = timed(e) ? e.finish : fromMin(toMin(st) + (Number(e.hours) || 8.5) * 60);
+      const setTimes = (a, b) => update(id, { start: a, finish: b, hours: spanHrs(a, b) });
+      const si = h("input", { id: "start-" + id, type: "time", step: "900", value: st });
+      const fi = h("input", { id: "finish-" + id, type: "time", step: "900", value: fin });
+      si.addEventListener("change", () => { if (toMin(si.value) != null) setTimes(si.value, fin); });
+      fi.addEventListener("change", () => { if (toMin(fi.value) != null) setTimes(st, fi.value); });
+      const xm = (e.pre ? s.preMins : 0) + (e.pack ? s.packMins : 0), len = spanHrs(st, fin), sp = UNION_TYPES.includes(e.type) || e.type === "daynight" ? { ot: 0 } : splitShift({ start: st, finish: fin }, s, len + xm / 60, e.pre ? s.preMins : 0);
+      const quick = h("div", { class: "quick", role: "group", "aria-label": "Usual start times" }, START_PRESETS[e.type].map(v => h("button", { "aria-pressed": v === st ? "true" : "false", onclick: () => setTimes(v, fromMin(toMin(v) + 510)), text: clock(v) })));
+      wrap.append(h("div", { class: "field" },
+        h("div", { class: "times" },
+          h("label", { for: "start-" + id, text: "Start time" }), si,
+          h("label", { for: "finish-" + id, text: "Finish time" }), fi),
+        h("span", { class: "flabel", text: "Usual start times" }), quick,
+        h("span", { class: "hint", text: hrs(len) + "h job including your " + (s.breakHrs * 60) + " min break" + (e.pre || e.pack ? " + " + ((e.pre ? s.preMins : 0) + (e.pack ? s.packMins : 0)) + " min pre-start/pack-up" : "") + " · " + hrs(r.paid) + " paid hours" + (sp.ot ? " · " + hrs(sp.ot) + "h overtime (outside your " + windowLabel(s) + " window or past " + s.t1Start + "h)" : "") })
+      ));
+    } else if (e.type !== "off") {
       const inp = h("input", { id: "hrs-" + id, type: "number", inputmode: "decimal", step: "0.25", min: "0", max: "24", value: hrs(e.hours || 0) });
       inp.addEventListener("change", () => update(id, { hours: Math.max(0, Math.min(24, Number(inp.value) || 0)) }));
       const step = d => update(id, { hours: Math.max(0, Math.min(24, (Number(e.hours) || 0) + d)) });
@@ -722,6 +797,10 @@ details.panel[open] > summary::after { content: "−"; }
     const unionShift = e.type === "union" || e.type === "uniond" || e.type === "unionph";
     tg.append(tog("hyrail", e.type === "off" ? "Hyrail (pick a shift type first)" : "Hyrail", unionShift ? "hi-rail rate " + money(unionRateFor(s, id, true)) + "/h" : "$" + s.hyrail + "/h", e.type === "off"));
     tg.append(tog("oncall", "On-call", money(s.oncall)), tog("lafh", "Living away from home", money(s.lafh) + "/night"));
+    const noWork = e.type === "off" || e.type === "phoff";
+    tg.append(tog("pre", "Pre-start (" + s.preMins + " min early)", unionShift ? "at base rate" : "+" + s.preMins + " min", noWork),
+      tog("pack", "Pack-up (" + s.packMins + " min after finish)", unionShift ? "at union rate" : "+" + s.packMins + " min", noWork));
+    if (r.extra) tg.append(h("span", { class: "hint", text: "Pre-start and pack-up add " + money(r.extra) + " to this shift." }));
     if (unionShift && mealDue(e, s, id, isPHDay(id) ? "unionph" : e.type, Math.max(0, (Number(e.hours) || 0) - s.breakHrs))) {
       // Added automatically for 1.5h+ overtime; untick if it wasn't paid (e.g. told about the overtime the day before).
       const mcb = h("input", { type: "checkbox", id: "meal-" + id, checked: e.meal !== false });
@@ -751,6 +830,12 @@ details.panel[open] > summary::after { content: "−"; }
     const lines = h("div", { class: "lines" });
     for (const l of r.lines) lines.append(h("div", { class: "line" }, h("span", { text: l.flat ? l.k : l.k + " · " + hrs(l.h) + "h × " + money(l.r) }), h("span", { text: money(l.v) })));
     lines.append(h("div", { class: "line total" }, h("span", { text: "Day total (gross)" }), h("span", { text: money(r.total) })));
+    if (settings.taxOn && wk && r.total > 0) {
+      // The day's share of the week's estimated tax (tax-free allowances are left out).
+      const taxable = Math.max(0, wk.gross - (wk.notax || 0)), dayTax = taxable > 0 ? wk.tax * Math.max(0, r.total - (r.notax || 0)) / taxable : 0;
+      lines.append(h("div", { class: "line" }, h("span", { text: "Estimated tax (this day's share)" }), h("span", { text: "−" + money(dayTax) })));
+      lines.append(h("div", { class: "line total" }, h("span", { text: "Day take-home (est.)" }), h("span", { text: money(r.total - dayTax) })));
+    }
     wrap.append(lines);
     wrap.append(h("div", { class: "saved", "data-saved": id }));
     return wrap;
@@ -808,6 +893,11 @@ details.panel[open] > summary::after { content: "−"; }
 
   // ---------- settings ----------
   const SETTING_FIELDS = [
+    ["Your contracted shift", [
+      ["contract", "Contracted shift", "select", [["night", "Night shift"], ["day", "Day shift"]]],
+      ["winNightStart", "Night window starts (24h clock, 16 = 4pm)"], ["winNightEnd", "Night window ends (6 = 6am)"],
+      ["winDayStart", "Day window starts (4 = 4am)"], ["winDayEnd", "Day window ends (18 = 6pm)"]
+    ]],
     ["Base pay", [
       ["base", "Base hourly rate ($)"], ["loadingPct", "Night shift loading (%)"], ["breakHrs", "Unpaid break (hours)"],
       ["t1Start", "First overtime tier starts after (on-site hours)"], ["t1Mult", "First tier multiplier"],
@@ -825,10 +915,11 @@ details.panel[open] > summary::after { content: "−"; }
       ["dnFirstHrs", "Hours at the first rate"], ["dnMult1", "First rate multiplier"], ["dnMult2", "Multiplier after that"]
     ]],
     ["Allowances", [
-      ["hyrail", "Hyrail ($ per hour)"], ["oncall", "On-call ($ per day)"], ["lafh", "Living away from home ($ per night)"]
+      ["hyrail", "Hyrail ($ per hour)"], ["oncall", "On-call ($ per day)"], ["lafh", "Living away from home ($ per night)"],
+      ["preMins", "Pre-start (minutes before the job)"], ["packMins", "Pack-up (minutes after the job)"]
     ]],
     ["Leave banking (weekday shifts only)", [
-      ["alWeekHrs", "Annual leave banked per week (hours, spread over 5 shifts)"], ["rdoHrs", "RDO hours earned"], ["rdoShifts", "…for every this many union shifts"]
+      ["alWeekHrs", "Leave banked per week (hours, spread over 5 shifts; RDO time from 11 Jan 2027)"], ["rdoHrs", "RDO hours earned"], ["rdoShifts", "…for every this many union shifts"]
     ]],
     ["Full-time minimum", [
       ["minHours", "Guaranteed paid hours a week"], ["topUp", "Top up short weeks to the minimum", "bool"]
@@ -843,10 +934,13 @@ details.panel[open] > summary::after { content: "−"; }
     const box = $("settings"); box.innerHTML = "";
     for (const [title, fields] of SETTING_FIELDS) {
       const g = h("div", { class: "sgroup" }, h("h3", { text: title }));
-      for (const [key, label, kind] of fields) {
+      for (const [key, label, kind, opts] of fields) {
         const id = "set-" + key;
         let inp;
-        if (kind === "bool") {
+        if (kind === "select") {
+          inp = h("select", { id }, opts.map(([v, t]) => h("option", { value: v, text: t, selected: settings[key] === v })));
+          inp.addEventListener("change", () => { settings[key] = inp.value; persistSettings(); render(); });
+        } else if (kind === "bool") {
           inp = h("input", { id, type: "checkbox", checked: !!settings[key] });
           inp.addEventListener("change", () => { settings[key] = inp.checked; persistSettings(); render(); });
         } else {
@@ -913,7 +1007,8 @@ details.panel[open] > summary::after { content: "−"; }
     for (let i = 0; i < 5; i++) {
       const id = iso(addDays(weekStart, i));
       if (days[id]) continue;
-      days[id] = { ...blankEntry(id), type: defaultType(id), hours: 8.5 };
+      const t = defaultType(id), st = DEFAULT_START[t];
+      days[id] = { ...blankEntry(id), type: t, hours: 8.5, ...(st ? { start: st, finish: fromMin(toMin(st) + 510) } : {}) };
       persistDay(id);
     }
     render();
@@ -945,6 +1040,7 @@ details.panel[open] > summary::after { content: "−"; }
       const d = DEFAULT_SETTINGS[k], v = raw[k];
       if (typeof d === "boolean" && typeof v === "boolean") out[k] = v;
       else if (typeof d === "number" && typeof v === "number" && isFinite(v) && v >= 0 && v < 1e6) out[k] = v;
+      else if (k === "contract" && (v === "night" || v === "day")) out[k] = v;
     }
     // Bring older saves up to the current rules (payslips and the 2024-27 EBA).
     const oldV = raw && typeof raw === "object" ? (Number(raw.rulesV) || 0) : 3;
@@ -980,7 +1076,8 @@ details.panel[open] > summary::after { content: "−"; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(id) || !e || typeof e !== "object") continue;
       const type = TYPES.some(t => t.k === e.type) ? e.type : "off";
       const num = (x, max) => { const n = Number(x); return isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
-      out[id] = { type, hours: num(e.hours, 24), site: num(e.site, 1000), hyrail: !!e.hyrail, oncall: !!e.oncall, lafh: !!e.lafh, ...(e.meal === false ? { meal: false } : {}), ...(e.wet ? { wet: true, wetHrs: num(e.wetHrs, 24) } : {}) };
+      const tm = toMin(e.start) != null && toMin(e.finish) != null ? { start: e.start, finish: e.finish } : {};
+      out[id] = { ...tm, type, hours: tm.start && (type === "night" || type === "day") ? spanHrs(tm.start, tm.finish) : num(e.hours, 24), site: num(e.site, 1000), hyrail: !!e.hyrail, oncall: !!e.oncall, lafh: !!e.lafh, ...(e.meal === false ? { meal: false } : {}), ...(e.pre ? { pre: true } : {}), ...(e.pack ? { pack: true } : {}), ...(e.wet ? { wet: true, wetHrs: num(e.wetHrs, 24) } : {}) };
     }
     return out;
   }
@@ -1013,6 +1110,3 @@ details.panel[open] > summary::after { content: "−"; }
 
 <script>
 if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }
-</script>
-</body>
-</html>
