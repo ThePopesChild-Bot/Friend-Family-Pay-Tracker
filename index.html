@@ -250,7 +250,7 @@ details.panel[open] > summary::after { content: "−"; }
   <details class="panel">
     <summary>How the maths works</summary>
     <ul class="assume" style="padding-top:14px">
-      <li><b>Night, day and union shifts are logged with start and finish times.</b> Dayshift on Nights is logged the same way. Weekend and public holiday shifts use hours on site. Union shifts are paid on the hours between your start and finish, with no shift window. Both include your unpaid break, which the app takes off before working out your pay.</li>
+      <li><b>Night, day and union shifts are logged with start and finish times.</b> Dayshift on Nights, weekend and public holiday shifts are logged the same way. Only Public holiday off uses hours. Union shifts are paid on the hours between your start and finish, with no shift window. Both include your unpaid break, which the app takes off before working out your pay.</li>
       <li><b>Your shift window:</b> set your contracted shift in settings. Night shift workers' window is 4pm–6am and day shift workers' is 4am–6pm. Time inside your window is ordinary time, up to the first overtime point (8.5 hours on site, so 8 paid hours after the break). Ordinary night shift hours are paid at base + night loading, and ordinary day shift hours at base. Time outside your window, and time past those 8.5 hours, is overtime with no loading: the first 2 hours at the first multiplier × base, then the second multiplier × base. For example, on nights a 3pm start and 1:30am finish is 1 hour before the window, 8.5 hours in it (8 paid) and 1 hour past it, so 8 ordinary hours and 2 hours at 1.5x.</li>
       <li><b>Weekend:</b> any shift that starts on a Saturday or Sunday is paid at the weekend multiplier × base for every paid hour, however long the shift is. Union shifts on a weekend are paid at the union rate × the union night multiplier.</li>
       <li><b>Day shift:</b> paid at the base rate with no night loading, using the same window and overtime rules. If you're contracted to nights, a day shift outside your window is all overtime.</li>
@@ -715,7 +715,10 @@ details.panel[open] > summary::after { content: "−"; }
   // Normal night and day shifts on a weekday that isn't a public holiday are logged with start and finish times.
   // Union shifts are logged with times on any day (their pay still comes from the hours worked).
   const UNION_TYPES = ["union", "uniond", "unionph"];
-  function showTimes(e, id) { return UNION_TYPES.includes(e.type) || ((e.type === "night" || e.type === "day" || e.type === "daynight") && !isWeekendDate(id) && !isPHDay(id)); }
+  // Every worked shift is logged with start and finish times. Only "Public holiday off" (not worked) uses hours.
+  function showTimes(e, id) { return e.type !== "off" && e.type !== "phoff"; }
+  // Weekend and public holiday shifts use the start times of your contracted shift.
+  function timeKey(e, id) { const k = e.type === "weekend" || e.type === "ph" ? (settings.contract === "day" ? "day" : "night") : e.type; return START_PRESETS[k] ? k : "night"; }
   const DEFAULT_START = { night: "18:00", day: "06:00", daynight: "06:00", union: "18:00", uniond: "06:00", unionph: "18:00" };
   // Usual start times, as quick buttons. Tapping one sets a standard 8.5h job from that time.
   const START_PRESETS = { night: ["16:00", "18:00", "19:00"], day: ["04:00", "06:00", "07:00"] };
@@ -743,7 +746,7 @@ details.panel[open] > summary::after { content: "−"; }
         if (willTime && timed(e)) patch.hours = spanHrs(e.start, e.finish);
         else if (willTime) {
           const len = 8.5; // a new shift is a standard 8.5h job
-          patch.start = DEFAULT_START[t.k]; patch.finish = fromMin(toMin(patch.start) + len * 60); patch.hours = len;
+          patch.start = DEFAULT_START[timeKey({ type: t.k }, id)]; patch.finish = fromMin(toMin(patch.start) + len * 60); patch.hours = len;
         }
         update(id, patch);
       }, text: wkDay && t.k === "union" ? "Union site" : t.label }));
@@ -751,14 +754,14 @@ details.panel[open] > summary::after { content: "−"; }
     wrap.append(h("div", { class: "field" }, h("span", { class: "flabel", text: "Shift type" + (e.type === "off" && !days[id] ? " (suggested: " + TYPE_LABEL[defaultType(id)] + ")" : "") }), seg));
 
     if (showTimes(e, id)) {
-      const st = timed(e) ? e.start : DEFAULT_START[e.type], fin = timed(e) ? e.finish : fromMin(toMin(st) + (Number(e.hours) || 8.5) * 60);
+      const st = timed(e) ? e.start : DEFAULT_START[timeKey(e, id)], fin = timed(e) ? e.finish : fromMin(toMin(st) + (Number(e.hours) || 8.5) * 60);
       const setTimes = (a, b) => update(id, { start: a, finish: b, hours: spanHrs(a, b) });
       const si = h("input", { id: "start-" + id, type: "time", step: "900", value: st });
       const fi = h("input", { id: "finish-" + id, type: "time", step: "900", value: fin });
       si.addEventListener("change", () => { if (toMin(si.value) != null) setTimes(si.value, fin); });
       fi.addEventListener("change", () => { if (toMin(fi.value) != null) setTimes(st, fi.value); });
-      const xm = (e.pre ? s.preMins : 0) + (e.pack ? s.packMins : 0), len = spanHrs(st, fin), sp = UNION_TYPES.includes(e.type) || e.type === "daynight" ? { ot: 0 } : splitShift({ start: st, finish: fin }, s, len + xm / 60, e.pre ? s.preMins : 0);
-      const quick = h("div", { class: "quick", role: "group", "aria-label": "Usual start times" }, START_PRESETS[e.type].map(v => h("button", { "aria-pressed": v === st ? "true" : "false", onclick: () => setTimes(v, fromMin(toMin(v) + 510)), text: clock(v) })));
+      const xm = (e.pre ? s.preMins : 0) + (e.pack ? s.packMins : 0), len = spanHrs(st, fin), sp = !(e.type === "night" || e.type === "day") || wkDay || phDay ? { ot: 0 } : splitShift({ start: st, finish: fin }, s, len + xm / 60, e.pre ? s.preMins : 0);
+      const quick = h("div", { class: "quick", role: "group", "aria-label": "Usual start times" }, START_PRESETS[timeKey(e, id)].map(v => h("button", { "aria-pressed": v === st ? "true" : "false", onclick: () => setTimes(v, fromMin(toMin(v) + 510)), text: clock(v) })));
       wrap.append(h("div", { class: "field" },
         h("div", { class: "times" },
           h("label", { for: "start-" + id, text: "Start time" }), si,
