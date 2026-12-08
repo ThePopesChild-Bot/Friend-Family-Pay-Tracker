@@ -262,7 +262,7 @@ details.panel[open] > summary::after { content: "−"; }
       <li><b>Public holiday:</b> the public holiday multiplier × base for every paid hour, with no night loading.</li>
       <li><b>Public holiday off:</b> a public holiday you don't work is paid at base + night loading for the paid hours.</li>
       <li><b>Union public holiday:</b> the union rate × the union public holiday multiplier, plus the site allowance, for every paid hour. On a public holiday, the choices are Off, Public holiday off, Public holiday and Union public holiday.</li>
-      <li><b>Pre-start and pack-up</b> (extras): enter your job's start and finish, then tick these for the 15 minutes before and 30 minutes after. On normal shifts they're extra time under the usual rules: they count towards the 8.5 hours, and time outside your window or past 8.5 hours is overtime. On union shifts the pre-start is paid at base, and the pack-up is added to the union hours at the union rate. The day card shows how much they add.</li>
+      <li><b>Pre-start and pack-up</b> (extras): enter your job's start and finish, then tick these for the 15 minutes before and 15 minutes after. On normal shifts they're extra time under the usual rules: they count towards the 8.5 hours, and time outside your window or past 8.5 hours is overtime. On union shifts the pre-start is paid at base, and the pack-up is added to the union hours at the union rate. The day card shows how much they add.</li>
       <li><b>Hyrail</b> is paid for each paid hour, <b>on-call</b> is paid per day, and <b>living away from home</b> is paid per night. Set any of these to 0 if you don't get them.</li>
       <li><b>Annual leave and RDOs:</b> every weekday shift you work has some hours taken out of your pay and banked as leave. Annual leave comes out at the base rate. Annual leave is the weekly hours split over 5 shifts (2 hours a week is 0.4 hours a shift). RDO time is only taken from union shifts (8 hours per 10 union shifts is 0.8 hours a shift), at the union night rate on union nights and the ordinary union rate on union days. Nothing is banked on weekends. Your hours worked don't change, only the pay. From 11 January 2027 (the new contract: 38 paid hours a week, 7.6 hours a day) the weekly bank is RDO time instead of annual leave: 24 minutes a shift, which adds up to 1 RDO every 19 days worked. Union shifts from that date bank only the union RDO time. Set these to 0 if you don't bank leave this way.</li>
       <li><b>Minimum hours:</b> if you set guaranteed weekly hours and turn on the top-up, any shortfall in a week is topped up at base + loading.</li>
@@ -279,14 +279,14 @@ details.panel[open] > summary::after { content: "−"; }
 
   // ---------- defaults ----------
   const DEFAULT_SETTINGS = {
-    base: 0, loadingPct: 30, breakHrs: 0.5, rulesV: 3,
+    base: 0, loadingPct: 30, breakHrs: 0.5, rulesV: 4,
     t1Start: 8.5, t1Mult: 1.5, t2Start: 10.5, t2Mult: 2,
     weekendMult: 2, weekendLoading: false,
     phMult: 2.5, unionPhMult: 2.5, alWeekHrs: 2, rdoHrs: 8, rdoShifts: 10, wetMult: 3, wetDayMult: 2,
     unionRate: 56.58, unionRate2027: 59.41, hiRailRate: 58.93, hiRailRate2027: 61.88, unionShutMult: 3, mealAllow: 33.8, unionMult: 2, siteDefault: 7.5,
     unionDayOtStart: 8.5, unionDayOtMult: 2,
     dnFirstHrs: 2, dnMult1: 1.5, dnMult2: 2,
-    hyrail: 5, oncall: 100, lafh: 150, preMins: 15, packMins: 30,
+    hyrail: 5, oncall: 100, lafh: 150, preMins: 15, packMins: 15,
     minHours: 40, topUp: false,
     contract: "night", winNightStart: 16, winNightEnd: 6, winDayStart: 4, winDayEnd: 18,
     taxOn: true, taxFree: true, medicare: true, extraTax: 0
@@ -1046,11 +1046,12 @@ details.panel[open] > summary::after { content: "−"; }
       else if (k === "contract" && (v === "night" || v === "day")) out[k] = v;
     }
     // Bring older saves up to the current rules (payslips and the 2024-27 EBA).
-    const oldV = raw && typeof raw === "object" ? (Number(raw.rulesV) || 0) : 3;
+    const oldV = raw && typeof raw === "object" ? (Number(raw.rulesV) || 0) : 4;
     if (oldV < 2 && out.phMult === 2) out.phMult = 2.5;
     if (oldV < 3 && out.unionRate === 56.5) out.unionRate = 56.58;
     if (oldV < 3 && out.unionPhMult === 2) out.unionPhMult = 2.5;
-    out.rulesV = 3;
+    if (oldV < 4 && out.packMins === 30) out.packMins = 15; // pack-up cut to 15 min (Dec 2026)
+    out.rulesV = 4;
     return out;
   }
   // Budget splits can be renamed, added and deleted, so keep whatever list was saved (cleaned).
